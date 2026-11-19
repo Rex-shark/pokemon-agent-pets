@@ -65,7 +65,7 @@ Eight maps, switchable from the menu, or pick a random one on every launch. Both
 ## Requirements
 
 - macOS (developed and tested on Apple Silicon) or Windows 10 / 11
-- Node.js 22.12 or later
+- Node.js 22.12 or later (not installed yet? Step 0 of [docs/install.md](docs/install.md#0-確認環境) explains how to install it)
 - [Claude Code](https://claude.com/claude-code) or Codex
 - Pokémon models (obtain them yourself, see below)
 

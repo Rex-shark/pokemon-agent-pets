@@ -8,7 +8,8 @@
 
 - 除非另外註明，所有指令都在 **`agent-pets/`** 底下執行（repo 根目錄只有文件和 `hooks/`）。
 - 每一步都有「確認」，確認通過再往下做。
-- 🔴 有三件事要**先問過使用者**才能做：下載模型（第 2 步）、改 `~/.claude/settings.json` 或 `~/.codex/hooks.json`（第 3 步）、結束占用 port 的其他程式（第 4 步）。
+- 🔴 有四件事要**先問過使用者**才能做：在他的電腦上安裝軟體（第 0 步，缺 Node.js、Python 或 git 的時候）、下載模型（第 2 步）、改 `~/.claude/settings.json` 或 `~/.codex/hooks.json`（第 3 步）、結束占用 port 的其他程式（第 4 步）。
+- 🔴 **使用者可能是第一次碰這些東西，電腦上什麼開發工具都沒有。** 確認沒過不要停在「請先安裝 ○○」就結束，也不要跳過往下做：問過使用者之後，照第 0 步的指令替他裝好、再確認一次，然後繼續。
 - 支援 **macOS** 與 **Windows**。兩邊共用同一份程式、地圖與模型，差異收在 `agent-pets/electron/platform/`。指令一樣的地方只寫一次；不一樣的地方分「macOS」「Windows」兩段。Windows 的指令是 PowerShell。
 
 | | macOS | Windows |
@@ -21,14 +22,102 @@
 
 ### 0. 確認環境
 
-| 需要 | 確認方式 |
-|------|------|
-| macOS（在 Apple Silicon 上開發與測試）或 Windows 10／11 | — |
-| Node.js 22.12 以上、npm | `node -v` |
-| Python 3（**只有 Codex 的 hook 與 `npm test` 需要**；下載模型、Claude Code 的 hook 都不用） | macOS：`python3 --version`；Windows：`py -3 --version` 或 `python --version` |
-| [Claude Code](https://claude.com/claude-code) | 使用者已經在用 |
+先把下面每一項都確認過。**任何一項沒過，就照「缺什麼就這樣裝」處理，裝好再往下**；不要帶著沒過的項目進第 1 步，後面的指令會全部失敗。
 
-🔴 Windows 上的 `python3`／`python` 常常是 WindowsApps 裡的假捷徑（沒裝 Python 時會打開 Microsoft Store）。用上面的指令確認印得出版本號。
+| 需要 | 確認方式 | 沒過的樣子 |
+|------|------|------|
+| macOS（在 Apple Silicon 上開發與測試）或 Windows 10／11 | — | — |
+| Node.js 22.12 以上 | `node -v` 印出 `v22.12.0` 以上的版本 | 「找不到命令」「not recognized」，或版本比較舊 |
+| npm（跟著 Node.js 一起裝的） | macOS：`npm -v`；Windows：`npm.cmd -v` | 同上；Windows 還可能是「因為這個系統上已停用指令碼執行」，見下面 |
+| Python 3（**只有用 Codex 的人需要**，Codex 的 hook 靠它；下載模型、Claude Code 的 hook 都不用） | macOS：`python3 --version`；Windows：`py -3 --version` | 找不到命令，或 Windows 跳出 Microsoft Store |
+| 這個 repo 已經在電腦上 | 目前的資料夾裡看得到 `agent-pets/` 和 `hooks/` | 還沒下載，見下面「還沒有這個 repo」 |
+| AI agent：[Claude Code](https://claude.com/claude-code) 或 Codex | 使用者已經在用其中一個 | — |
+
+🔴 Windows 上的 `python3`／`python` 常常是 WindowsApps 裡的假捷徑（沒裝 Python 時會打開 Microsoft Store）。用上面的 `py -3 --version` 確認印得出版本號。
+
+#### 缺什麼就這樣裝
+
+🔴 **先問使用者再裝。** 這是在他的電腦上安裝軟體，講清楚要裝什麼、為什麼需要，得到同意再動手。同意之後由你來執行，不要只叫使用者自己去裝。
+
+**Windows**（PowerShell）
+
+Windows 10／11 內建 `winget`，一行就能裝。執行時可能會跳出「是否允許此應用程式變更你的裝置」的視窗，🔴 那個要請使用者自己按「是」，你按不到。
+
+Node.js（會連 npm 一起裝好）：
+
+```powershell
+winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements
+```
+
+Python 3（只有用 Codex 才需要）：
+
+```powershell
+winget install --id Python.Python.3.12 -e --accept-source-agreements --accept-package-agreements
+```
+
+`winget` 也找不到的話（很舊的 Windows 10），請使用者用瀏覽器到官方網站下載安裝檔，一路按「下一步」用預設值裝完：Node.js 在 <https://nodejs.org/>（選 LTS），Python 在 <https://www.python.org/downloads/>（安裝畫面第一頁要勾「Add python.exe to PATH」）。
+
+🔴 **裝完一定要開一個新的終端機再確認。** 已經開著的終端機不會知道新裝的程式在哪裡，在裡面跑 `node -v` 還是會說找不到，這不代表沒裝好。你如果是在同一個工作階段裡接著做，請重新開一個 shell；真的沒辦法重開，就用完整路徑確認與執行：
+
+```powershell
+& "C:\Program Files\nodejs\node.exe" -v
+```
+
+🔴 **PowerShell 說「因為這個系統上已停用指令碼執行，所以無法載入 npm.ps1」**：這不是 npm 壞了，是 Windows 預設不讓 PowerShell 跑腳本。**最簡單的做法是把指令裡的 `npm` 都改成 `npm.cmd`、`npx` 改成 `npx.cmd`**（這份文件後面的指令在 Windows 上都可以這樣換），不用改任何系統設定。
+
+**macOS**
+
+Node.js：到 <https://nodejs.org/> 下載 LTS 的安裝檔（`.pkg`）裝起來；已經有 Homebrew 的話也可以用：
+
+```bash
+brew install node
+```
+
+Python 3：macOS 第一次執行 `python3` 會問要不要安裝「命令列開發者工具」，請使用者按「安裝」，裝完就有了。
+
+一樣要開新的終端機再確認。
+
+#### 還沒有這個 repo
+
+有 git 的話（`git --version` 印得出版本）：
+
+```bash
+git clone https://github.com/Rex-shark/pokemon-agent-pets.git
+```
+
+沒有 git 也不用特地裝：請使用者到 <https://github.com/Rex-shark/pokemon-agent-pets> 按綠色的「Code」→「Download ZIP」，解壓縮後進到那個資料夾就可以。
+
+#### 這一步的確認
+
+三行都印出版本號，而且 Node.js 是 22.12 以上，才往下做（用 Claude Code 的人第三行可以跳過）。
+
+macOS：
+
+```bash
+node -v
+```
+
+```bash
+npm -v
+```
+
+```bash
+python3 --version
+```
+
+Windows：
+
+```powershell
+node -v
+```
+
+```powershell
+npm.cmd -v
+```
+
+```powershell
+py -3 --version
+```
 
 ### 1. 安裝套件
 
@@ -39,6 +128,8 @@ cd agent-pets
 ```bash
 npm install
 ```
+
+Windows 的 PowerShell 如果說 npm.ps1 無法載入，改用 `npm.cmd install`（原因見第 0 步）。這裡出現「找不到 npm」代表第 0 步沒有做完，回去把 Node.js 裝好。
 
 **確認**：下面這行印出 Electron 的版本（`v45.0.0`）。
 
@@ -257,6 +348,8 @@ node -e "fetch('http://127.0.0.1:47821/hook',{method:'POST',body:'{}'}).then(r=>
 
 | 狀況 | 原因與處理 |
 |------|------|
+| `node`、`npm` 找不到命令 | 沒裝 Node.js，或裝完沒有開新的終端機。照第 0 步「缺什麼就這樣裝」處理。 |
+| Windows：「因為這個系統上已停用指令碼執行，所以無法載入 npm.ps1」 | PowerShell 預設不跑腳本。把 `npm` 改成 `npm.cmd`、`npx` 改成 `npx.cmd` 再跑一次。 |
 | 顯示「還沒有寶可夢模型」 | `agent-pets/models/animatedModels.json` 不在，或 `models/` 裡沒有 `<編號>/model.glb`。回到第 2 步的確認。放好之後要**重新啟動**（模型資料夾的位置是啟動時決定的）；之後只是增減幾隻，用選單（Dock／系統匣）「重新掃描模型」就好。 |
 | 牧場空空的，開了 session 也沒有寵物 | hooks 沒裝好，或那個 session 是在裝 hooks 之前開的。照第 3 步的確認檢查，再新開一個 session。 |
 | 有小島但收不到事件 | 47821 被別的程式占用（例如同時開了打包好的 App 和 `npm run dev`），後開的那個收不到。 |

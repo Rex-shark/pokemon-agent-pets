@@ -65,7 +65,7 @@ AI コーディングエージェントの作業状況を「見える化」す�
 ## 必要なもの
 
 - macOS（Apple Silicon で開発・テスト）または Windows 10／11
-- Node.js 22.12 以上
+- Node.js 22.12 以上（まだ入っていなくても大丈夫です。[docs/install.md](docs/install.md#0-確認環境) の手順 0 に入れ方があります）
 - [Claude Code](https://claude.com/claude-code) または Codex
 - ポケモンのモデル（ご自身で入手してください。次の節を参照）
 

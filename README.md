@@ -63,7 +63,7 @@
 ## 需求
 
 - macOS（在 Apple Silicon 上開發與測試）或 Windows 10／11
-- Node.js 22.12 以上
+- Node.js 22.12 以上（還沒裝也沒關係，[docs/install.md](docs/install.md#0-確認環境) 的第 0 步有寫怎麼裝）
 - [Claude Code](https://claude.com/claude-code) 或 Codex
 - 寶可夢模型（自己取得，見下一節）
 
